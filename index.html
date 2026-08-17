@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A.F.P. Squad Draft</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #0b0d12;
+    color: white;
+    font-family: Arial, Helvetica, sans-serif;
+    text-align: center;
+}
+
+h1 {
+    margin: 25px 0 5px;
+    font-size: 30px;
+}
+
+.subtitle {
+    color: #9da3ae;
+    margin-bottom: 20px;
+}
+
+/* =========================
+   DRAFT
+========================= */
+
+#game {
+    max-width: 1100px;
+    margin: auto;
+    padding: 0 15px;
+}
+
+#draft-info {
+    width: min(600px, 90%);
+    margin: 15px auto;
+    padding: 14px;
+    background: #171a22;
+    border-radius: 12px;
+}
+
+#current-position {
+    font-size: 21px;
+    font-weight: bold;
+}
+
+#attempt-info {
+    margin-top: 5px;
+    color: #aeb4c0;
+}
+
+.position-title {
+    margin-top: 25px;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.bags {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin: 20px auto 30px;
+}
+
+.bag {
+    width: 150px;
+    height: 125px;
+    background: linear-gradient(145deg, #292d38, #171a20);
+    border: 2px solid #414754;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: .2s;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.bag:hover {
+    transform: translateY(-7px);
+    border-color: white;
+}
+
+.bag-icon {
+    font-size: 40px;
+}
+
+.bag-name {
+    margin-top: 8px;
+    font-weight: bold;
+}
+
+.bag.opened {
+    border-color: #7c5cff;
+    background: linear-gradient(145deg, #30275c, #1b1830);
+    cursor: default;
+}
+
+.bag.disabled {
+    opacity: .3;
+    cursor: default;
+    transform: none;
+}
+
+.player-name {
+    font-size: 15px;
+    font-weight: bold;
+    padding: 0 5px;
+}
+
+/* =========================
+   SQUAD / PITCH
+========================= */
+
+#squad {
+    margin: 45px auto 30px;
+    padding: 20px;
+    max-width: 900px;
+    background: #151820;
+    border-radius: 20px;
+}
+
+#squad h2 {
+    margin-top: 0;
+}
+
+.formation {
+    position: relative;
+    width: 100%;
+    max-width: 800px;
+    height: 680px;
+    margin: auto;
+
+    background:
+        repeating-linear-gradient(
+            0deg,
+            #176b36 0px,
+            #176b36 55px,
+            #1b743b 55px,
+            #1b743b 110px
+        );
+
+    border: 4px solid white;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+/* Pitch markings */
+
+.formation::before {
+    content: "";
+    position: absolute;
+
+    left: 7%;
+    right: 7%;
+    top: 6%;
+    bottom: 6%;
+
+    border: 2px solid rgba(255,255,255,.7);
+}
+
+.formation::after {
+    content: "";
+
+    position: absolute;
+
+    width: 150px;
+    height: 150px;
+
+    border: 2px solid rgba(255,255,255,.6);
+    border-radius: 50%;
+
+    left: 50%;
+    top: 50%;
+
+    transform: translate(-50%, -50%);
+}
+
+/* =========================
+   PLAYER CARD
+========================= */
+
+.slot {
+    position: absolute;
+    transform: translate(-50%, -50%);
+
+    width: 145px;
+    min-height: 82px;
+
+    padding: 8px 10px;
+
+    background: rgba(8,10,14,.93);
+
+    border: 2px solid white;
+    border-radius: 12px;
+
+    z-index: 5;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    line-height: 1.2;
+
+    overflow: hidden;
+}
+
+.slot-number {
+    font-size: 25px;
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 6px;
+}
+
+.slot-player {
+    font-size: 12px;
+    font-weight: bold;
+
+    width: 100%;
+
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+
+/* =========================
+   4-3-3 POSITIONS
+========================= */
+
+/* GK = 1 */
+
+.gk {
+    left: 50%;
+    bottom: 5%;
+}
+
+/* RB = 2 */
+
+.rb {
+    left: 83%;
+    bottom: 22%;
+}
+
+/* CB = 3 */
+
+.cb1 {
+    left: 39%;
+    bottom: 17%;
+}
+
+/* CB = 4 */
+
+.cb2 {
+    left: 61%;
+    bottom: 17%;
+}
+
+/* LB = 5 */
+
+.lb {
+    left: 17%;
+    bottom: 22%;
+}
+
+/* CM = 8 */
+
+.cm1 {
+    left: 25%;
+    top: 52%;
+}
+
+/* CM = 10 */
+
+.cm2 {
+    left: 50%;
+    top: 46%;
+}
+
+/* CM = 6 */
+
+.cm3 {
+    left: 75%;
+    top: 52%;
+}
+
+/* LW = 7 */
+
+.lw {
+    left: 17%;
+    top: 22%;
+}
+
+/* ST = 9 */
+
+.st {
+    left: 50%;
+    top: 14%;
+}
+
+/* RW = 11 */
+
+.rw {
+    left: 83%;
+    top: 22%;
+}
+
+/* =========================
+   RESTART
+========================= */
+
+#restart {
+    display: none;
+
+    margin: 25px auto 40px;
+
+    padding: 14px 35px;
+
+    border: none;
+    border-radius: 10px;
+
+    background: #705cff;
+    color: white;
+
+    font-size: 16px;
+    font-weight: bold;
+
+    cursor: pointer;
+    transition: .2s;
+}
+
+#restart:hover {
+    background: #806fff;
+    transform: translateY(-2px);
+}
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 650px) {
+
+    h1 {
+        font-size: 24px;
+    }
+
+    .formation {
+        height: 560px;
+    }
+
+    .slot {
+        width: 105px;
+        min-height: 70px;
+        padding: 6px;
+    }
+
+    .slot-number {
+        font-size: 21px;
+        margin-bottom: 4px;
+    }
+
+    .slot-player {
+        font-size: 9px;
+    }
+
+    .lb {
+        left: 15%;
+    }
+
+    .cb1 {
+        left: 38%;
+    }
+
+    .cb2 {
+        left: 62%;
+    }
+
+    .rb {
+        left: 85%;
+    }
+
+    .cm1 {
+        left: 22%;
+    }
+
+    .cm3 {
+        left: 78%;
+    }
+
+    .lw {
+        left: 15%;
+    }
+
+    .rw {
+        left: 85%;
+    }
+}
+
+@media (max-width: 420px) {
+
+    .formation {
+        height: 500px;
+    }
+
+    .slot {
+        width: 88px;
+        min-height: 62px;
+    }
+
+    .slot-number {
+        font-size: 19px;
+    }
+
+    .slot-player {
+        font-size: 8px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<h1>⚽ Active Football Player Squad Draft</h1>
+
+<div class="subtitle">
+    Build Your 4-3-3 Squad
+</div>
+
+<div id="draft-info">
+    <div id="current-position">Goalkeeper</div>
+    <div id="attempt-info">Pick 1 / 2</div>
+</div>
+
+<div id="game"></div>
+
+<!-- =========================
+     SQUAD
+========================= -->
+
+<div id="squad">
+
+    <h2>YOUR SQUAD</h2>
+
+    <div class="formation">
+
+        <!-- GK 1 -->
+        <div class="slot gk" id="slot-gk">
+            <div class="slot-number">1</div>
+            <div class="slot-player">?</div>
+        </div>
+
+        <!-- RB 2 -->
+        <div class="slot rb" id="slot-rb">
+            <div class="slot-number">2</div>
+            <div class="slot-player">?</div>
+        </div>
+
+        <!-- CB 3 -->
+        <div class="slot cb1" id="slot-cb1">
+            <div class="slot-number">5</div>
+            <div class="slot-player">?</div>
+        </div>
+
+        <!-- CB 4 -->
+        <div class="slot cb2" id="slot-cb2">
+            <div class="slot-number">4</div>
+            <div class="slot-player">?</div>
+        </div>
+
+        <!-- LB 5 -->
+        <div class="slot lb" id="slot-lb">
+            <div class="slot-number">3</div>
+            <div class="slot-player">?</div>
+        </div>
+
+        <!-- CM 8 -->
+        <div class="slot cm1" id="slot-cm1">
+            <div class="slot-number">8</div>
+            <div class="slot-player">?</div>
+        </div>
+
+        <!-- CM 10 -->
+        <div class="slot cm2" id="slot-cm2">
+            <div class="slot-number">10</div>
+            <div class="slot-player">?</div>
+        </div>
+
+        <!-- CM 6 -->
+        <div class="slot cm3" id="slot-cm3">
+            <div class="slot-number">6</div>
+            <div class="slot-player">?</div>
+        </div>
+
+        <!-- LW 7 -->
+        <div class="slot lw" id="slot-lw">
+            <div class="slot-number">7</div>
+            <div class="slot-player">?</div>
+        </div>
+
+        <!-- ST 9 -->
+        <div class="slot st" id="slot-st">
+            <div class="slot-number">9</div>
+            <div class="slot-player">?</div>
+        </div>
+
+        <!-- RW 11 -->
+        <div class="slot rw" id="slot-rw">
+            <div class="slot-number">11</div>
+            <div class="slot-player">?</div>
+        </div>
+
+    </div>
+</div>
+
+<button id="restart" onclick="restartGame()">
+    🔄 Restart
+</button>
+
+
+<script>
+
+/* =====================================================
+   PLAYER DATABASE
+===================================================== */
+
+const players = {
+
+GK: [
+"David Raya",
+"Gianluigi Donnarumma",
+"Alisson Becker",
+"Guglielmo Vicario",
+"Senne Lammens",
+"Robert Sánchez",
+"Jordan Pickford",
+"James Trafford",
+"Dean Henderson",
+"Thibaut Courtois",
+"Đorđe Petrović",
+"Jan Oblak",
+"Bernd Leno",
+"Emiliano Martínez",
+"Caoimhín Kelleher",
+"Kepa Arrizabalaga",
+"Diogo Costa",
+"Gregor Kobel",
+"Ederson",
+"André Onana",
+"Mike Maignan",
+"Manuel Neuer",
+"Marc-André ter Stegen",
+"Yann Sommer",
+"Yassine Bounou",
+"Unai Simón",
+"Giorgi Mamardashvili",
+"Bart Verbruggen",
+"Lucas Chevalier",
+"Joan García",
+"Dominik Livaković",
+"David de Gea",
+"Matvei Safonov",
+"Vozinha",
+"Andriy Lunin"
+
+],
+
+LB: [
+"Piero Hincapié",
+"Nico O'Reilly",
+"Milos Kerkez",
+"Nuno Mendes",
+"Destiny Udogie",
+"Lewis Hall",
+"Andy Robertson",
+"Patrick Dorgu",
+"Luke Shaw",
+"Riccardo Calafiori",
+"Marc Cucurella",
+"Antonee Robinson",
+"Federico Dimarco",
+"Alejandro Balde",
+"Theo Hernández",
+"Alphonso Davies",
+"Daniel Svensson",
+"Oleksandr Zinchenko",
+"Rayan Aït-Nouri",
+"Ian Maatsen",
+"José Gayà",
+"Sergio Reguilón",
+"Wendell",
+"Jordi Alba",
+"Lucas Digne",
+"Juan Bernat",
+"Mário Rui"
+],
+
+CB: [
+"William Saliba",
+"Gabriel Magalhães",
+"Cristhian Mosquera",
+"Jakub Kiwior",
+"Rúben Dias",
+"Joško Gvardiol",
+"John Stones",
+"Manuel Akanji",
+"Virgil van Dijk",
+"Ibrahima Konaté",
+"Ronald Araújo",
+"Jarell Quansah",
+"Joe Gomez",
+"Levi Colwill",
+"Axel Disasi",
+"Benoît Badiashile",
+"Wesley Fofana",
+"Tosin Adarabioyo",
+"Lisandro Martínez",
+"Leny Yoro",
+"Matthijs de Ligt",
+"Harry Maguire",
+"Cristian Romero",
+"Micky van de Ven",
+"Radu Drăgușin",
+"Luka Vušković",
+"Sven Botman",
+"Alessandro Bastoni",
+"Marquinhos",
+"Ezri Konsa",
+"Pau Torres",
+"Willian Pacho",
+"Dayot Upamecano",
+"Éder Militão",
+"Marc Guéhi",
+"Antonio Rüdiger",
+"Pau Cubarsí",
+"James Tarkowski",
+"Dan Burn",
+"Jonathan Tah",
+"Jan Paul van Hecke",
+"Ben Davies",
+"Aymeric Laporte",
+"Dean Huijsen",
+"Ousmane Diomande",
+"Giorgio Scalvini",
+"Jorrel Hato",
+"Jean-Clair Todibo",
+"Illia Zabarnyi",
+"David Alaba",
+"Kalidou Koulibaly",
+"Iñigo Martínez",
+"Benjamin Pavard",
+"Sergio Ramos",
+"Stefan de Vrij"
+],
+
+RB: [
+"Jurriën Timber",
+"Ben White",
+"Takehiro Tomiyasu",
+"Rico Lewis",
+"Matheus Nunes",
+"Kyle Walker",
+"Jeremie Frimpong",
+"Conor Bradley",
+"Diogo Dalot",
+"Achraf Hakimi",
+"Noussair Mazraoui",
+"Reece James",
+"Malo Gusto",
+"Pedro Porro",
+"Djed Spence",
+"Kieran Trippier",
+"Tino Livramento",
+"Trent Alexander-Arnold",
+"Daniel Muñoz",
+"Aaron Wan-Bissaka",
+"Jules Koundé",
+"Dani Carvajal",
+"Denzel Dumfries",
+"João Cancelo",
+"Giovanni Di Lorenzo",
+"Emerson Royal"
+],
+
+CM: [
+"Declan Rice",
+"Martin Ødegaard",
+"Mikel Merino",
+"Martín Zubimendi",
+"Eberechi Eze",
+"Thomas Partey",
+"Bruno Guimarães",
+"Myles Lewis-Skelly",
+"Rodri",
+"Bernardo Silva",
+"Kevin De Bruyne",
+"Mateo Kovačić",
+"Rayan Cherki",
+"Tijjani Reijnders",
+"Elliot Anderson",
+"Vitinha",
+"Alexis Mac Allister",
+"Dominik Szoboszlai",
+"Ryan Gravenberch",
+"Florian Wirtz",
+"Curtis Jones",
+"Wataru Endo",
+"Moisés Caicedo",
+"Enzo Fernández",
+"Roméo Lavia",
+"Kiernan Dewsbury-Hall",
+"Bruno Fernandes",
+"Kobbie Mainoo",
+"Casemiro",
+"Manuel Ugarte",
+"Christian Eriksen",
+"James Maddison",
+"Yves Bissouma",
+"Pape Matar Sarr",
+"Rodrigo Bentancur",
+"Lucas Bergvall",
+"Archie Gray",
+"Sandro Tonali",
+"Jude Bellingham",
+"Joe Willock",
+"Sean Longstaff",
+"Youri Tielemans",
+"Amadou Onana",
+"John McGinn",
+"Pedri",
+"Tomáš Souček",
+"Lucas Paquetá",
+"Adam Wharton",
+"Federico Valverde",
+"Joshua Kimmich",
+"Frenkie de Jong",
+"Aurélien Tchouaméni",
+"Nicolò Barella",
+"João Palhinha",
+"João Neves",
+"Sergej Milinković-Savić",
+"Conor Gallagher",
+"Mateus Fernandes",
+"Hakan Çalhanoğlu",
+"Warren Zaïre-Emery",
+"João Gomes",
+"Arda Güler",
+"Luka Modrić",
+"Marco Verratti",
+"Thiago Alcântara",
+"Nico Paz",
+"İlkay Gündoğan",
+"James Rodríguez",
+"Rodrigo De Paul",
+"Marius Marin",
+"Gavi",
+"Joey Veerman",
+"N'Golo Kanté"
+],
+
+LW: [
+"Gabriel Martinelli",
+"Leandro Trossard",
+"Christos Tzolis",
+"Jérémy Doku",
+"Jack Grealish",
+"Antoine Semenyo",
+"Cody Gakpo",
+"Jadon Sancho",
+"Mykhailo Mudryk",
+"Marcus Rashford",
+"Alejandro Garnacho",
+"Matheus Cunha",
+"Xavi Simons",
+"Wilson Odobert",
+"Anthony Gordon",
+"Harvey Barnes",
+"Bradley Barcola",
+"Vinícius Júnior",
+"Arnaut Danjuma",
+"Kaoru Mitoma",
+"Khvicha Kvaratskhelia",
+"Luis Díaz",
+"Raphinha",
+"Kenan Yıldız",
+"Nico Williams",
+"Harvey Elliott",
+"Jamie Gittens",
+"Karim Adeyemi",
+"Mikey Moore",
+"Amine Adli",
+"Callum Hudson-Odoi",
+"Kingsley Coman",
+"Leroy Sané",
+"Ansu Fati",
+"Takefusa Kubo",
+"Désiré Doué",
+"Yan Diomande",
+"Sadio Mané",
+"Son Heung-min",
+"Raheem Sterling",
+"Rafael Leão",
+"João Felix",
+"Ronaldinho"
+],
+
+RW: [
+"Bukayo Saka",
+"Noni Madueke",
+"Max Dowman",
+"Savinho",
+"Oscar Bobb",
+"Mohamed Salah",
+"Federico Chiesa",
+"Pedro Neto",
+"Estêvão",
+"Antony",
+"Amad Diallo",
+"Dejan Kulusevski",
+"Mohammed Kudus",
+"Lamine Yamal",
+"Miguel Almirón",
+"Leon Bailey",
+"Jarrod Bowen",
+"Morgan Rogers",
+"Michael Olise",
+"Ousmane Dembélé",
+"Rodrygo",
+"Harry Wilson",
+"Adama Traoré",
+"Bryan Mbeumo",
+"Hwang Hee-chan",
+"Franco Mastantuono",
+"Morgan Gibbs-White",
+"Phil Foden",
+"Cole Palmer",
+"Roony Bardghji",
+"Ángel Di María",
+"Lee Kang-In",
+"Ivan Perišić",
+"Mason Greenwood",
+"Riyad Mahrez",
+"Hakim Ziyech",
+"Lionel Messi"
+],
+
+ST: [
+"Viktor Gyökeres",
+"Gabriel Jesus",
+"Kai Havertz",
+"Erling Haaland",
+"Omar Marmoush",
+"Darwin Núñez",
+"Alexander Isak",
+"Hugo Ekitiké",
+"Christopher Nkunku",
+"Nicolas Jackson",
+"Liam Delap",
+"Marc Guiu",
+"Benjamin Šeško",
+"Rasmus Højlund",
+"Joshua Zirkzee",
+"Dominic Solanke",
+"Richarlison",
+"Kylian Mbappé",
+"Ollie Watkins",
+"Jhon Durán",
+"Niclas Füllkrug",
+"Jean-Philippe Mateta",
+"Evan Ferguson",
+"João Pedro",
+"Raúl Jiménez",
+"Harry Kane",
+"Igor Thiago",
+"Lautaro Martínez",
+"Victor Osimhen",
+"Julián Álvarez",
+"Robert Lewandowski",
+"Dušan Vlahović",
+"Jonathan David",
+"Serhou Guirassy",
+"Marcus Thuram",
+"Viktor Boniface",
+"Patrik Schick",
+"Mikel Oyarzabal",
+"Endrick",
+"Mathys Tel",
+"Santiago Giménez",
+"Romelu Lukaku",
+"Edinson Cavani",
+"Olivier Giroud",
+"Pierre-Emerick Aubameyang",
+"Edin Džeko",
+"Jamie Vardy",
+"Karim Benzema",
+"Luis Suárez",
+"Darren Watkins Jr.",
+"Cristiano Ronaldo Júnior",
+"Cristiano Ronaldo"
+]
+
+};
+
+
+/* =====================================================
+   FORMATION
+===================================================== */
+
+const positions = [
+
+    { key:"GK", name:"Goalkeeper", slot:"gk" },
+
+    { key:"LB", name:"Left Back", slot:"lb" },
+
+    { key:"CB", name:"Centre Back", slot:"cb1" },
+
+    { key:"CB", name:"Centre Back", slot:"cb2" },
+
+    { key:"RB", name:"Right Back", slot:"rb" },
+
+    { key:"CM", name:"Central Midfielder", slot:"cm1" },
+
+    { key:"CM", name:"Central Midfielder", slot:"cm2" },
+
+    { key:"CM", name:"Central Midfielder", slot:"cm3" },
+
+    { key:"LW", name:"Left Wing", slot:"lw" },
+
+    { key:"ST", name:"Striker", slot:"st" },
+
+    { key:"RW", name:"Right Wing", slot:"rw" }
+
+];
+
+
+/* =====================================================
+   GAME STATE
+===================================================== */
+
+let currentIndex = 0;
+let attempt = 1;
+let currentPlayers = [];
+let selectedPlayer = null;
+
+let usedPlayers = {};
+
+
+/* =====================================================
+   INITIALIZE
+===================================================== */
+
+function initializeGame() {
+
+    currentIndex = 0;
+    attempt = 1;
+    currentPlayers = [];
+    selectedPlayer = null;
+
+    usedPlayers = {
+
+        GK: [],
+        LB: [],
+        CB: [],
+        RB: [],
+        CM: [],
+        LW: [],
+        RW: [],
+        ST: []
+
+    };
+
+
+    /* Reset pitch */
+
+    document
+        .querySelectorAll(".slot-player")
+        .forEach(slot => {
+
+            slot.textContent = "?";
+
+        });
+
+
+    document.getElementById(
+        "restart"
+    ).style.display = "none";
+
+
+    showBags();
+}
+
+
+/* =====================================================
+   GET RANDOM FIVE
+===================================================== */
+
+function getFivePlayers(position) {
+
+    let pool = [...players[position.key]];
+
+    pool = pool.filter(
+        player =>
+            !usedPlayers[position.key]
+                .includes(player)
+    );
+
+    pool.sort(
+        () => Math.random() - 0.5
+    );
+
+    return pool.slice(0, 5);
+}
+
+
+/* =====================================================
+   SHOW CASES
+===================================================== */
+
+function showBags() {
+
+    const position =
+        positions[currentIndex];
+
+    currentPlayers =
+        getFivePlayers(position);
+
+
+    document.getElementById(
+        "current-position"
+    ).textContent =
+        position.name;
+
+
+    document.getElementById(
+        "attempt-info"
+    ).textContent =
+        `Pick ${attempt} / 2`;
+
+
+    const game =
+        document.getElementById("game");
+
+    game.innerHTML = "";
+
+
+    const title =
+        document.createElement("div");
+
+    title.className =
+        "position-title";
+
+    title.textContent =
+        position.name;
+
+
+    game.appendChild(title);
+
+
+    const bags =
+        document.createElement("div");
+
+    bags.className = "bags";
+
+
+    currentPlayers.forEach(
+        (player, index) => {
+
+            const bag =
+                document.createElement("div");
+
+            bag.className = "bag";
+
+
+            bag.innerHTML = `
+
+                <div class="bag-icon">
+                    🎒
+                </div>
+
+                <div class="bag-name">
+                    CASE ${index + 1}
+                </div>
+
+            `;
+
+
+            bag.onclick = () =>
+                choosePlayer(
+                    index,
+                    bag
+                );
+
+
+            bags.appendChild(bag);
+
+        }
+    );
+
+
+    game.appendChild(bags);
+}
+
+
+/* =====================================================
+   CHOOSE PLAYER
+===================================================== */
+
+function choosePlayer(index, bag) {
+
+    if (
+        bag.classList.contains(
+            "disabled"
+        )
+    ) return;
+
+
+    selectedPlayer =
+        currentPlayers[index];
+
+
+    document
+        .querySelectorAll(".bag")
+        .forEach(b =>
+            b.classList.add("disabled")
+        );
+
+
+    bag.classList.remove("disabled");
+    bag.classList.add("opened");
+
+
+    bag.innerHTML = `
+
+        <div class="bag-icon">
+            ⚽
+        </div>
+
+        <div class="player-name">
+            ${selectedPlayer}
+        </div>
+
+    `;
+
+
+    /* First pick */
+
+    if (attempt === 1) {
+
+        setTimeout(() => {
+
+            const keep =
+                confirm(
+
+                    `${selectedPlayer}\n\n` +
+                    `Keep this player?\n\n` +
+                    `OK = Keep\n` +
+                    `Cancel = Second Pick`
+
+                );
+
+
+            if (keep) {
+
+                confirmPlayer();
+
+            } else {
+
+                attempt = 2;
+
+                showBags();
+
+            }
+
+        }, 250);
+
+    }
+
+    /* Second pick = automatic confirmation */
+
+    else {
+
+        setTimeout(
+            confirmPlayer,
+            400
+        );
+
+    }
+}
+
+
+/* =====================================================
+   CONFIRM PLAYER
+===================================================== */
+
+function confirmPlayer() {
+
+    const position =
+        positions[currentIndex];
+
+
+    usedPlayers[position.key]
+        .push(selectedPlayer);
+
+
+    const slot =
+        document.getElementById(
+            "slot-" +
+            position.slot
+        );
+
+
+    slot.querySelector(
+        ".slot-player"
+    ).textContent =
+        selectedPlayer;
+
+
+    currentIndex++;
+    attempt = 1;
+
+
+    if (
+        currentIndex >=
+        positions.length
+    ) {
+
+        finishGame();
+
+    } else {
+
+        setTimeout(
+            showBags,
+            350
+        );
+
+    }
+}
+
+
+/* =====================================================
+   FINISH
+===================================================== */
+
+function finishGame() {
+
+    document.getElementById(
+        "game"
+    ).innerHTML = `
+
+        <div class="position-title">
+            🎉 SQUAD COMPLETE!
+        </div>
+
+        <p>
+            Your 4-3-3 squad is ready.
+        </p>
+
+    `;
+
+
+    document.getElementById(
+        "current-position"
+    ).textContent =
+        "Squad Complete";
+
+
+    document.getElementById(
+        "attempt-info"
+    ).textContent =
+        "11 / 11 Players";
+
+
+    document.getElementById(
+        "restart"
+    ).style.display =
+        "block";
+}
+
+
+/* =====================================================
+   RESTART
+===================================================== */
+
+function restartGame() {
+
+    const confirmed =
+        confirm(
+            "Restart the draft?\n\n" +
+            "Your current squad will be erased."
+        );
+
+
+    if (!confirmed) return;
+
+
+    initializeGame();
+
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+
+/* =====================================================
+   START
+===================================================== */
+
+initializeGame();
+
+</script>
+
+</body>
+</html>
